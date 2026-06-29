@@ -1,0 +1,19 @@
+.vscode/
+.DS_Store
+__pycache__
+/data
+/downloads
+/logs
+/outputs
+/unpack
+isambard_scripts/*
+
+# Internal dataset-prep tooling (operates on the unreleased pkl; not shipped with the code release)
+scripts_data/epic_contact_export_per_frame.py
+
+# Personal / local settings
+.claude/
+.env
+*.local
+setup_variables.sh
+CLAUDE.md

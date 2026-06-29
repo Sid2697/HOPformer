@@ -1,0 +1,30 @@
+# Copy this file to `setup_variables.sh` (gitignored) and fill in your own values.
+# NEVER commit real credentials or API keys.
+#
+#   cp setup_variables.sh.example setup_variables.sh
+#   # edit setup_variables.sh, then:
+#   source setup_variables.sh        # required before any run
+#
+# Data and log directories are NOT set here — the code uses repo-relative paths
+# (./data, ./logs). These variables are only for (a) downloading the datasets /
+# body models and (b) optional Comet experiment logging.
+
+# --- Dataset + body-model download credentials ---------------------------------
+# Accounts you must register for separately:
+#   ARCTIC : https://arctic.is.tue.mpg.de        (ARCTIC dataset)
+#   SMPL-X : https://smpl-x.is.tue.mpg.de        (SMPL-X / SMPL-H body models)
+#   MANO   : https://mano.is.tue.mpg.de          (MANO hand model)
+# Used by scripts_data/download_data.py.
+export ARCTIC_USERNAME="<your-arctic-account-email>"
+export ARCTIC_PASSWORD="<your-arctic-password>"
+export SMPLX_USERNAME="<your-smplx-account-email>"
+export SMPLX_PASSWORD="<your-smplx-password>"
+export MANO_USERNAME="<your-mano-account-email>"
+export MANO_PASSWORD="<your-mano-password>"
+
+# --- Comet experiment logging (optional) ---------------------------------------
+# Read when experiment logging is enabled (see README §Training). Leave the
+# placeholders if you don't use Comet and disable logging instead.
+export COMET_API_KEY="<your-comet-api-key>"
+export COMET_WORKSPACE="<your-comet-workspace>"
+export COMET_PROJECT_NAME="<your-comet-project-name>"

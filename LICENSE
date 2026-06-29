@@ -1,0 +1,55 @@
+HOPformer
+Copyright (c) 2026 The HOPformer authors.
+
+This work (the "HOPformer" code and accompanying materials in this repository,
+excluding the third-party components listed below) is licensed under the
+Creative Commons Attribution-NonCommercial 4.0 International License
+(CC BY-NC 4.0).
+
+You are free to:
+  - Share — copy and redistribute the material in any medium or format
+  - Adapt — remix, transform, and build upon the material
+
+Under the following terms:
+  - Attribution — You must give appropriate credit, provide a link to the
+    license, and indicate if changes were made.
+  - NonCommercial — You may not use the material for commercial purposes.
+  - No additional restrictions — You may not apply legal terms or technological
+    measures that legally restrict others from doing anything the license permits.
+
+This is a human-readable summary of (and not a substitute for) the license.
+The full legal text of CC BY-NC 4.0 is available at:
+
+    https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+By using this repository you agree to the terms of that license.
+
+If you use HOPformer or EPIC-Contact, please cite the paper (see README.md).
+
+--------------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+
+This repository bundles or builds on third-party work that is governed by its
+own license. Your use of those components must comply with their terms, which
+take precedence over this LICENSE for the corresponding files:
+
+  - WiLoR — model code vendored under `src/models/wilor/` (Potamias et al.).
+    Licensed CC BY-NC-ND 4.0 (Attribution-NonCommercial-NoDerivatives).
+    https://github.com/rolpotamias/WiLoR
+    WiLoR pretrained weights/config are NOT distributed here and must be
+    obtained from WiLoR directly (see README.md).
+
+  - MANO hand model (Romero et al., 2017) — used via the body models in
+    `./data/body_models/mano/`. Subject to the MANO license; not distributed
+    here. https://mano.is.tue.mpg.de
+
+  - ARCTIC (Fan et al., 2023) — this codebase builds on the ARCTIC codebase and
+    dataset, released for non-commercial research use under its own terms.
+    https://github.com/zc-alexfan/arctic
+
+  - EPIC-Contact / EPIC-Kitchens / EPIC-Grasps — the dataset is released
+    separately under CC BY-NC 4.0 and inherits the EPIC-Kitchens terms; for
+    commercial licensing of the underlying footage contact
+    uob-epic-kitchens@bristol.ac.uk.
+
+All trademarks and dataset/model rights remain with their respective owners.
