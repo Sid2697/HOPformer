@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2606.30598"><b>Paper</b></a> &nbsp;|&nbsp;
   <a href="https://sid2697.github.io/epic-contact/"><b>Project Page</b></a> &nbsp;|&nbsp;
   <a href="https://huggingface.co/datasets/Sid2697/epic-contact"><b>Download EPIC-Contact Dataset</b></a> &nbsp;|&nbsp;
   <a href="https://huggingface.co/Sid2697/HOPformer"><b>Models</b></a> &nbsp;|&nbsp;
@@ -226,14 +227,14 @@ To run inference/eval with a downloaded model, pass its path to `--load_ckpt`
 > Run `source setup_variables.sh` first. All scripts are launched from the repo root.
 >
 > The recipe is a chain: **p1 (exocentric) → p2 (ARCTIC egocentric, from p1) → EPIC
-> (egocentric, from p2)**. `--batch_size` is **per-GPU**; the paper trains on 4 GPUs
+> (egocentric, from p2)**. `--batch_size` is **per-GPU**; the [paper](http://arxiv.org/abs/2606.30598) trains on 4 GPUs
 > (p1 = 64×4 = 256; p2/EPIC = 32×4 = 128). The LR uses a linear warm-up from 1e-7 to
 > the peak over the first 5% of steps, then cosine decay back to 1e-7; the released
 > checkpoint is the best-val epoch (early stopping).
 >
 > **GPUs:** training uses **all visible GPUs** via DDP (`devices="auto"`), so launch on
 > a 4-GPU node — or allocate 4 GPUs through your cluster scheduler (e.g. a SLURM script)
-> — to reproduce the paper's batch totals. **Logging:** training writes TensorBoard +
+> — to reproduce the [paper](http://arxiv.org/abs/2606.30598)'s batch totals. **Logging:** training writes TensorBoard +
 > CSV logs to `logs/<exp>`. Weights & Biases and Comet are optional experiment
 > trackers — for W&B set `WANDB_MODE=offline` (as the SLURM scripts do) or `disabled`
 > to skip it; Comet is opt-in (off unless `COMET_API_KEY` + `COMET_WORKSPACE` are set).
@@ -340,7 +341,7 @@ python scripts_method/evaluate_metrics.py --task pose \
   --eval_p logs/<exp>/eval_epic --dataset epic
 ```
 
-### Reproduce the paper numbers from released predictions
+### Reproduce the [paper](http://arxiv.org/abs/2606.30598) numbers from released predictions
 
 For each model we release its **per-sample prediction dump** on the validation split —
 the exact outputs `extract_predicts` produced — so you can reproduce the reported
@@ -348,9 +349,9 @@ metrics by running only the evaluator on the dump, without re-running the model.
 **p2 ARCTIC** and **EPIC** dumps are on the Hub under `predictions/` (gated — accept the
 terms first); the **p1** dump is too large to host (~275 GB), so reproduce p1 by running
 the [extraction](#extracting-predictions) step yourself. Each dump corresponds to one
-paper table:
+[paper](http://arxiv.org/abs/2606.30598) table:
 
-| Dump | Paper | Eval command | Expected headline metrics |
+| Dump | [paper](http://arxiv.org/abs/2606.30598) | Eval command | Expected headline metrics |
 |------|-------|--------------|---------------------------|
 | `p1_arctic_eval.tar` (not hosted — extract locally) | ARCTIC exocentric (Supp.) | `evaluate_metrics.py --task pose --eval_p <dir> --split val --setup p1 --dataset arctic` | MPJPE 12.7 · CDev 24.5 · MDev 5.4 · AAE 4.8 · SR@0.05 90.3 · Cls 99.7 |
 | `p2_arctic_eval.tar` | **Table 1** (ARCTIC ego) | `evaluate_metrics.py --task pose --eval_p <dir> --split val --setup p2 --dataset arctic` | MPJPE 16.1 · CDev 31.9 · MDev 7.3 · AAE 5.0 · SR@0.05 82.4 · Cls 99.5 |
@@ -365,7 +366,7 @@ python scripts_method/evaluate_metrics.py --task pose \
 ```
 
 The printed values should match the table above (and the shipped reference
-`results/*agg_metrics.json`). **Which JSON key is which paper column differs
+`results/*agg_metrics.json`). **Which JSON key is which [paper](http://arxiv.org/abs/2606.30598) column differs
 by dataset** (EPIC objects are symmetric, so its CDev/MDev/ACC use the symmetric
 variants and SR@0.05 is ADD-S–based):
 
@@ -375,7 +376,7 @@ variants and SR@0.05 is ADD-S–based):
   SR@0.05 = `adds_success/0.05`, MRRPE·ro = `mrrpe/r/o`, MPJPE = `mpjpe/ra/h`,
   Cls = `obj_cls_acc`.
 
-The expected numbers in the table above are the reference (rounded to the paper's
+The expected numbers in the table above are the reference (rounded to the [paper](http://arxiv.org/abs/2606.30598)'s
 precision); the full per-metric values are in the `results/*agg_metrics.json` files
 on the Hub.
 
