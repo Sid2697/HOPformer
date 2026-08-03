@@ -387,6 +387,12 @@ on the Hub.
 
 ---
 
+### Known issues
+
+- **EPIC checkpoint projection-scale bias** [[#3]](https://github.com/Sid2697/HOPformer/issues/3). The EPIC weak-perspective training targets were generated with the height-scaled focal (fy = 2333.33) while the model heads decode with the average focal (1822.40). epic_epoch125.ckpt consequently projects meshes ~1.28× too large and its absolute depth is ~0.78× of GT (median). The published Table-2 metrics are root-aligned/relative, unaffected by this, and exactly reproducible from the released checkpoint; all compared methods share the convention. No inference-time correction improves the checkpoint (see [#3](https://github.com/Sid2697/HOPformer/issues/3) for the correction sweep); an optional shared-scene translation workaround recovers median projected scale and depth at the cost of ~3.4px mean 2D joint error. ARCTIC is unaffected (square inputs, fx = fy).
+
+---
+
 ## Citation
 
 If you use HOPformer or EPIC-Contact, please cite:
