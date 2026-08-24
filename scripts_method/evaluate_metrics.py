@@ -21,6 +21,136 @@ from src.extraction.interface import prepare_data
 from src.utils.eval_modules import eval_fn_dict
 
 
+
+def _get_obj_cls_correct_mask(pred, targets):
+    """
+    Returns a boolean mask of shape (N,) saying whether object classification is correct.
+    Invalid samples are marked False here; metric functions already handle validity with NaN.
+    """
+    pred_cls = pred["object.class_logits"].argmax(dim=-1).view(-1)
+    gt_cls = targets["obj_class"].view(-1)
+    correct = (pred_cls == gt_cls)
+
+    # optional: invalidate samples that are not valid
+    if "is_valid" in targets:
+        correct = correct & targets["is_valid"].bool().view(-1)
+
+    return _to_np(correct).astype(bool)
+
+def _align_mask_to_metric(arr: np.ndarray, correct_mask: np.ndarray) -> np.ndarray:
+    """
+    Align a framewise correctness mask to a metric array.
+
+    Supported:
+      - arr length N      -> use mask directly
+      - arr length N-2    -> use center-aligned mask[1:-1]
+      - arr scalar        -> only keep if all frames are correct
+    """
+    arr = np.asarray(arr).reshape(-1)
+    mask = np.asarray(correct_mask).reshape(-1)
+
+    if arr.size == 0:
+        return np.zeros(0, dtype=bool)
+
+    if arr.size == mask.size:
+        return mask
+
+    if arr.size == mask.size - 2:
+        return mask[1:-1]
+
+    if arr.size == 1:
+        return np.array([mask.all()], dtype=bool)
+
+    raise ValueError(
+        f"Cannot align metric of length {arr.size} with classification mask of length {mask.size}"
+    )
+
+def _mask_metric_outputs(metric_out: dict, correct_mask: np.ndarray, skip_output_keys=None):
+    """
+    metric_out: dict[str, tensor/ndarray]
+    Replaces entries with NaN where classification is incorrect.
+    """
+    skip_output_keys = set() if skip_output_keys is None else set(skip_output_keys)
+
+    masked = {}
+    for k, v in metric_out.items():
+        arr = _to_np(v).reshape(-1)
+
+        if k in skip_output_keys:
+            masked[k] = arr
+            continue
+
+        aligned_mask = _align_mask_to_metric(arr, correct_mask)
+
+        arr = arr.astype(np.float64, copy=True)
+        arr[~aligned_mask] = np.nan
+        masked[k] = arr
+
+    return masked
+
+def _to_np(x):
+    if torch.is_tensor(x):
+        return x.detach().cpu().numpy()
+    if isinstance(x, np.ndarray):
+        return x
+    return np.asarray(x)
+
+def _load_prefixed_pt(folder: str, prefix: str, device):
+    """
+    Loads files like '{prefix}*.pt' in folder and returns dict with keys stripped.
+    Example: pred.mano.pose.l.pt -> {'mano.pose.l': tensor}
+    """
+    out = {}
+    for fp in glob.glob(op.join(folder, f"{prefix}*.pt")):
+        base = op.basename(fp)
+        key = base[len(prefix):]
+        if key.endswith(".pt"):
+            key = key[:-3]
+        val = torch.load(fp, map_location="cpu")
+        if torch.is_tensor(val):
+            val = val.to(device)
+        out[key] = val
+    return out
+
+def load_sample_bundle(sample_dir: str, device):
+    """
+    Supports BOTH:
+      A) sample_dir/preds, sample_dir/targets, sample_dir/meta_info  (your screenshot)
+      B) sample_dir/*.pt (flat: pred.*.pt, targets.*.pt, meta_info.*.pt)
+    """
+    preds_dir = op.join(sample_dir, "preds")
+    targs_dir = op.join(sample_dir, "targets")
+    meta_dir  = op.join(sample_dir, "meta_info")
+
+    if op.isdir(preds_dir) and op.isdir(targs_dir) and op.isdir(meta_dir):
+        pred = _load_prefixed_pt(preds_dir, "pred.", device)
+        targets = _load_prefixed_pt(targs_dir, "targets.", device)
+        meta_info = _load_prefixed_pt(meta_dir, "meta_info.", device)
+    else:
+        # flat layout inside sample_dir
+        pred = _load_prefixed_pt(sample_dir, "pred.", device)
+        targets = _load_prefixed_pt(sample_dir, "targets.", device)
+        meta_info = _load_prefixed_pt(sample_dir, "meta_info.", device)
+
+    return pred, targets, meta_info
+
+def aggregate_metrics(all_metrics: dict):
+    """
+    all_metrics[sample_id][metric_key] = np.ndarray (N,)
+    Returns dict[metric_key] = float nanmean over all samples
+    """
+    buckets = {}
+    for md in all_metrics.values():
+        for k, v in md.items():
+            buckets.setdefault(k, []).append(_to_np(v).reshape(-1))
+
+    agg = {}
+    for k, chunks in buckets.items():
+        arr = np.concatenate(chunks, axis=0)
+        agg[k] = float(np.nanmean(arr, dtype=np.float64))
+    return agg
+
+
 def evaluate_results_from_folders(
     eval_root: str,
     metrics: list,
