@@ -171,7 +171,7 @@ The EPIC-Contact data is released as the
 **[EPIC-Contact dataset](https://huggingface.co/datasets/Sid2697/epic-contact)** (CC BY-NC 4.0, gated).
 The training pickles + object meshes are on Hugging Face; the RGB frames + hand crops (EPIC-Kitchens
 derived) are distributed separately as a full-bundle zip on
-**[OneDrive](https://uob-my.sharepoint.com/:u:/g/personal/hc23777_bristol_ac_uk/IQCk5iVfQin6Qr2iGQpEHWiwAZp6cUNJ5oHDkNnGNAI9Ly8?e=idxPeC)**.
+**[OneDrive](https://uob-my.sharepoint.com/:u:/g/personal/hc23777_bristol_ac_uk/IQCk5iVfQin6Qr2iGQpEHWiwAZp6cUNJ5oHDkNnGNAI9Ly8?e=36fKfE)**.
 Download both and place them under `./data/epic_data/`:
 
 ```bash
